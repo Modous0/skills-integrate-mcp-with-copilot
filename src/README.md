@@ -1,3 +1,15 @@
+# Mergington High School Activities
+
+## Teacher access
+
+Students can view activities and participants without signing in. Registering or unregistering students requires teacher access through the account button in the top-right corner.
+
+Local demo credentials:
+
+- Username: `teacher`
+- Password: `mergington2026`
+
+Teacher passwords are stored as salted PBKDF2 hashes in `teachers.json`, not as plaintext.
 # Mergington High School Activities API
 
 A super simple FastAPI application that allows students to view and sign up for extracurricular activities.

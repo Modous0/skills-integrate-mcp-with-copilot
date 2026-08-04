@@ -2,7 +2,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const activitiesList = document.getElementById("activities-list");
   const activitySelect = document.getElementById("activity");
   const signupForm = document.getElementById("signup-form");
+  const signupContainer = document.getElementById("signup-container");
   const messageDiv = document.getElementById("message");
+  const accountButton = document.getElementById("account-button");
+  const loginDialog = document.getElementById("login-dialog");
+  const loginForm = document.getElementById("login-form");
+  const loginError = document.getElementById("login-error");
+  const accountDetails = document.getElementById("account-details");
+  const accountUsername = document.getElementById("account-username");
+  let currentTeacher = null;
+
+  function updateAdminControls() {
+    signupContainer.classList.toggle("hidden", !currentTeacher);
+    accountButton.classList.toggle("authenticated", Boolean(currentTeacher));
+    accountButton.title = currentTeacher
+      ? `Logged in as ${currentTeacher}`
+      : "Teacher account";
+  }
+
+  async function fetchAuthStatus() {
+    const response = await fetch("/auth/status");
+    const status = await response.json();
+    currentTeacher = status.authenticated ? status.username : null;
+    updateAdminControls();
+  }
 
   // Function to fetch activities from API
   async function fetchActivities() {
@@ -29,8 +52,10 @@ document.addEventListener("DOMContentLoaded", () => {
               <ul class="participants-list">
                 ${details.participants
                   .map(
-                    (email) =>
-                      `<li><span class="participant-email">${email}</span><button class="delete-btn" data-activity="${name}" data-email="${email}">❌</button></li>`
+                    (email) => `<li>
+                      <span class="participant-email">${email}</span>
+                      ${currentTeacher ? `<button class="delete-btn" data-activity="${name}" data-email="${email}" aria-label="Unregister ${email}" title="Unregister student">&times;</button>` : ""}
+                    </li>`
                   )
                   .join("")}
               </ul>
@@ -66,6 +91,55 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Error fetching activities:", error);
     }
   }
+
+  accountButton.addEventListener("click", () => {
+    loginForm.classList.toggle("hidden", Boolean(currentTeacher));
+    accountDetails.classList.toggle("hidden", !currentTeacher);
+    accountUsername.textContent = currentTeacher || "";
+    loginError.classList.add("hidden");
+    loginDialog.showModal();
+  });
+
+  document.getElementById("close-dialog").addEventListener("click", () => {
+    loginDialog.close();
+  });
+
+  document.getElementById("close-account").addEventListener("click", () => {
+    loginDialog.close();
+  });
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const response = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+      }),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      loginError.textContent = result.detail || "Login failed";
+      loginError.classList.remove("hidden");
+      return;
+    }
+
+    currentTeacher = result.username;
+    loginForm.reset();
+    loginDialog.close();
+    updateAdminControls();
+    fetchActivities();
+  });
+
+  document.getElementById("logout-button").addEventListener("click", async () => {
+    await fetch("/auth/logout", { method: "POST" });
+    currentTeacher = null;
+    loginDialog.close();
+    updateAdminControls();
+    fetchActivities();
+  });
 
   // Handle unregister functionality
   async function handleUnregister(event) {
@@ -156,5 +230,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Initialize app
-  fetchActivities();
+  fetchAuthStatus().then(fetchActivities);
 });
