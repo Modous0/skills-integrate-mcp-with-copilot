@@ -16,6 +16,7 @@ body {
 }
 
 header {
+  position: relative;
   text-align: center;
   padding: 20px 0;
   margin-bottom: 30px;
@@ -26,6 +27,23 @@ header {
 
 header h1 {
   margin-bottom: 10px;
+}
+
+.account-button {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  background-color: transparent;
+  font-size: 21px;
+}
+
+.account-button.authenticated {
+  background-color: #2e7d32;
 }
 
 main {
@@ -119,6 +137,51 @@ section h3 {
   padding: 2px 5px;
   transition: all 0.2s;
   border-radius: 3px;
+}
+
+dialog {
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  border: none;
+  border-radius: 5px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.dialog-heading h3 {
+  color: #1a237e;
+}
+
+.icon-button {
+  padding: 2px 8px;
+  background: transparent;
+  color: #333;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background-color: #eee;
+}
+
+#login-error {
+  margin-top: 15px;
+  padding: 10px;
+}
+
+#account-details p {
+  margin-bottom: 20px;
 }
 
 .delete-btn:hover {
